@@ -1,0 +1,446 @@
+/* Quran app — clean layout modelled on the reference screenshot */
+:root{--bg:#f8ecd9;--ink:#1a1a1a;--mute:#9d9584;--pl:#fffdf8;--soft:#dcebe3;--dark:#1f2b2b;--track:#dccfae;--line:#8882;
+  --k:1;--pw:470px;--hl:#1f5c4b;--b-front:#3f9a82;--b-top:#8fe0c9;--b-side:#27604f}
+body.dark{--bg:#171a1c;--ink:#ece6d6;--mute:#8b9396;--pl:#24292c;--soft:#27403a;--dark:#e9f3ef;--track:#3a4247;--b-front:#4aae94;--b-top:#9ae8d2;--b-side:#2d6d5b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans Arabic","Vazirmatn","Noto Sans Arabic",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+
+/* ---------- top-left tools (auto-hide) ---------- */
+.toolbar{position:fixed;top:10px;left:14px;z-index:6;display:flex;gap:2px;direction:ltr;opacity:0;transform:translateY(-8px);
+  transition:opacity .2s,transform .2s;pointer-events:none;background:var(--pl);padding:4px 6px;border-radius:14px;box-shadow:0 2px 12px #0002}
+body.tb .toolbar,.toolbar:focus-within{opacity:1;transform:none;pointer-events:auto}
+.ib{width:38px;height:38px;border:0;background:none;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.ib:hover{background:#0000000d}
+.ib svg{width:22px;height:22px;fill:none;stroke:#8d877b;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+
+/* ---------- reading area ---------- */
+.stage{flex:1 1 0;min-height:0;display:flex;justify-content:center;padding:34px 24px 0;gap:20px}
+.spread{position:relative;flex:1 1 auto;min-width:0;display:flex;direction:rtl;justify-content:center;align-items:stretch;
+  gap:clamp(16px,3.4vw,60px);max-width:calc(var(--pw)*2*var(--k) + 2*170px + 60px);padding-bottom:50px}
+.rpage{flex:1 1 0;min-width:0;max-width:calc(var(--pw)*var(--k));display:flex;flex-direction:column;backface-visibility:hidden}
+.lines{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.line{display:flex;justify-content:space-between;direction:rtl;white-space:nowrap;line-height:1.25;font-size:var(--fs,32px);min-height:1.25em}
+.line.center{justify-content:center;gap:.28em}
+.line.bas{justify-content:center;font-family:"Amiri Quran","KFGQPC Uthmanic Script HAFS","Scheherazade New","Noto Naskh Arabic",serif;font-size:calc(var(--fs,32px)*.9)}
+.line.sk .skel{height:.7em;width:100%;background:#00000012;border-radius:6px;align-self:center}
+body.dark .line.sk .skel{background:#ffffff12}
+.w{cursor:pointer;border-radius:6px;transition:background .12s}
+.w:hover{background:#c9a86a33}
+.w.on{background:var(--hl);color:#fff;box-shadow:0 0 0 3px var(--hl)}
+.side{flex:0 0 150px;display:flex;flex-direction:column;justify-content:flex-end;gap:54px;padding-bottom:4px}
+.sinfo{background:#ffffff38;border:1px solid #0000000d;border-radius:6px;padding:10px 12px;text-align:right;color:var(--mute);font-size:13px;line-height:1.9}
+body.dark .sinfo{background:#ffffff08;border-color:#ffffff10}
+.spn{text-align:center;font-size:21px;color:var(--ink);line-height:1}
+body[data-mode=single] #pageL,body[data-mode=single] #sideL{display:none}
+#trans{display:none;flex:1 1 0;min-width:0;max-width:calc(var(--pw)*var(--k) + 40px);overflow:auto;direction:rtl;line-height:1.9;font-size:16px;padding:6px 16px 50px;scrollbar-width:thin}
+body[data-mode=single] #trans{display:block}
+.tv{padding:6px 8px;border-radius:8px;cursor:pointer}.tv:hover{background:#c9a86a22}.tv b{color:var(--mute);font-weight:500;margin-inline-end:6px}
+.tv.on{background:color-mix(in srgb,var(--hl) 20%,transparent)}
+.hint{color:var(--mute);text-align:center;margin-top:30%}
+@media(max-width:1100px){body[data-mode=single] .stage{flex-direction:column;overflow:auto}}
+@media(max-width:820px){.side{display:none}}
+
+/* page navigation (bottom of the reading area) */
+#pgnav{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#ffffff90;
+  backdrop-filter:blur(4px);padding:4px 10px;border-radius:14px;box-shadow:0 1px 6px #0002;direction:rtl;font-size:13px;color:#444;white-space:nowrap;opacity:.55;transition:opacity .2s}
+#pgnav:hover,#pgnav:focus-within{opacity:1}
+body.dark #pgnav{background:#2a3034cc;color:#ccc}
+#pgnav label{display:flex;align-items:center;gap:5px}
+#pgnav input{width:56px;padding:4px 6px;border-radius:8px;border:1px solid #8884;background:var(--bg);color:var(--ink);font:inherit;text-align:center}
+.nb{width:34px;height:30px;border:0;border-radius:10px;background:var(--soft);cursor:pointer;display:grid;place-items:center}
+.nb svg{width:18px;height:18px;fill:none;stroke:#2c6b5c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.dark .nb svg{stroke:#8fd6c3}
+
+/* ---------- player (flat, on the page background) ---------- */
+.player{flex:none;width:min(1000px,calc(100% - 190px));margin:4px auto 12px;display:flex;flex-direction:column;gap:2px;direction:ltr}
+.p-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.p-ctrl{justify-self:start;display:flex;align-items:center;gap:4px}
+.p-mid{justify-self:center;display:flex;align-items:center;gap:16px}
+.p-side{display:flex;gap:6px}
+.p-vol{justify-self:end;display:flex;align-items:center;gap:8px}
+.p-title{font-size:13px;color:#8d8575;direction:rtl;cursor:pointer;white-space:nowrap}
+.pb{width:28px;height:28px;border:0;background:none;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.pb svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pb svg.fill{fill:var(--ink);stroke:none}
+.pb.soft{width:34px;height:30px;background:var(--soft);border-radius:9px}
+.pb.soft svg{width:17px;height:17px;stroke:#2c6b5c}
+body.dark .pb.soft svg{stroke:#8fd6c3}
+.pb.dim{opacity:.55}
+.pb.play{width:32px;height:32px;border-radius:50%;background:var(--dark)}
+.pb.play svg.fill{fill:var(--bg);width:14px;height:14px}
+.pb.speed{width:28px;font-size:10px}
+.pb.act{background:var(--soft)}
+.pb.act svg{stroke:#c0392b}
+.pb:disabled{opacity:.5;cursor:progress}
+.vi{width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:1.6}
+.p-bar{display:flex;align-items:center;gap:12px;font-size:10px;color:#a79f8d}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;background:var(--track);border-radius:3px;flex:1;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.p-vol input{flex:none;width:100px}
+
+/* ---------- bottom-right corner ---------- */
+.corner{position:fixed;right:16px;bottom:12px;display:flex;gap:8px;direction:ltr;z-index:4}
+.corner button{width:38px;height:38px;border:0;background:none;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.corner button:hover{background:#0000000d}
+.corner svg{width:30px;height:30px;fill:none;stroke:#8d877b;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.corner svg .fl{fill:#8d877b;stroke:none}
+
+/* ---------- modals ---------- */
+#modal{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:20}
+.mb{background:var(--pl);color:var(--ink);border-radius:20px;padding:22px;width:min(480px,92vw);max-height:86vh;overflow:auto;direction:rtl;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px #0004}
+.mb.wide{width:min(980px,94vw)}
+body.uiltr .mb{direction:ltr}
+.mb h3{font-size:20px}
+.mb label{font-size:13px;color:var(--mute);margin-top:6px}
+.mb select,.mb button.field{padding:9px;border-radius:10px;border:1px solid #8883;background:var(--bg);color:var(--ink);font:inherit}
+.mb input[type=search],.mb textarea,.mb input[type=number]{padding:10px 14px;border-radius:12px;border:1px solid #8883;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.mb input[type=search]:focus,.mb textarea:focus{border-color:#2c6b5c}
+.mb .pri{background:#2c6b5c;color:#fff;border:0;border-radius:10px;cursor:pointer;padding:9px 16px}
+.mb textarea{resize:vertical}
+.list{max-height:420px;overflow:auto}
+.ri{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.ri:hover{background:#2c6b5c14}.ri.on,.ri.sel{outline:1.5px solid #2c6b5c;outline-offset:-1.5px}
+.ri .rl{flex:1}.ri small{color:var(--mute)}.ri .st{min-width:44px;font-size:12px}
+.dli{border:0;background:none;width:30px;height:30px;padding:4px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.dli:hover{background:#2c6b5c22}.dli svg{width:18px;height:18px;fill:none;stroke:#2c6b5c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:4px 2px 8px}
+.card{position:relative;background:var(--bg);border:1.5px solid #8882;border-radius:16px;padding:14px 12px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0000001a;border-color:#2c6b5c88}
+.card.sel{border-color:#2c6b5c;background:linear-gradient(180deg,#d9efe833,transparent)}
+.card .cn{font-size:17px;line-height:1.5;font-weight:600}.card small{color:var(--mute);font-size:12px}
+.card .dli{position:absolute;top:6px;inset-inline-start:6px}.card .st{min-height:14px}
+.num{width:40px;height:40px;display:grid;place-items:center;margin-bottom:4px;background:linear-gradient(135deg,#2c6b5c,#4a9b86);color:#fff;border-radius:12px;transform:rotate(45deg);box-shadow:0 2px 6px #2c6b5c55}
+.num b{transform:rotate(-45deg);font-size:15px;font-weight:600}
+.prog{height:5px;background:#8883;border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#2c6b5c}
+.sw{display:flex;gap:10px}.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.sel{border-color:var(--ink)}
+.seg{display:inline-flex;background:#8881;border-radius:12px;padding:3px;gap:2px;align-self:flex-start}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg button img{width:24px;height:24px}.seg button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.seg button.sel{background:var(--pl);box-shadow:0 1px 4px #0002;color:#2c6b5c}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #8883;background:var(--bg);padding:8px 16px;border-radius:12px;cursor:pointer}
+.chip.sel{border-color:#2c6b5c;background:#2c6b5c18;color:#2c6b5c;font-weight:600}
+
+/* settings dialog with tabs */
+.mb.set{width:min(940px,95vw);height:min(640px,88vh);padding:0;flex-direction:row;gap:0;overflow:hidden}
+.tabs{flex:0 0 200px;padding:14px 10px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--bg) 60%,transparent);border-inline-end:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:start}
+.tab img,.tab svg{width:24px;height:24px;flex:none}
+.tab svg{fill:none;stroke:#2c6b5c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:#2c6b5c10}.tab.sel{background:#2c6b5c1c;color:#2c6b5c;font-weight:600}
+.tbody{flex:1;min-width:0;padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+@media(max-width:700px){.mb.set{flex-direction:column}.tabs{flex-direction:row;flex:none;overflow:auto;border:0;border-bottom:1px solid var(--line)}.tab span{display:none}}
+
+/* khatm / lists */
+.ch{width:100%;height:auto}.ch .gl{stroke:#8883;stroke-width:1}.ch .al{fill:var(--mute);font-size:11px}.ch .av{fill:var(--ink);font-size:11px;font-weight:600}
+.ch .goal{stroke:#d9822b;stroke-width:1.6;stroke-dasharray:6 4}
+.kh-top{display:flex;align-items:center;gap:18px}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2c6b5c calc(var(--p)*1%),#8882 0)}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--pl);display:grid;place-items:center;font-size:18px}
+.kh-st{line-height:2;font-size:15px}
+.kh-goal{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.kh-goal label{margin:0}.kh-goal input,.kh-add input{width:100px}
+.gbar{flex:1;min-width:120px;height:8px;border-radius:8px;background:#8882;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#2c6b5c,#d9822b)}
+.kh-tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.kh-add{display:flex;gap:8px}
+.cap{color:var(--mute);font-size:14px}
+.res{position:relative;padding:10px 40px 10px 12px;border-radius:12px;cursor:pointer;border:1px solid #8882;margin-bottom:8px;background:var(--bg)}
+.res:hover{border-color:#2c6b5c88}.res .rt{margin-top:4px;line-height:1.9;font-size:16px}.res small{margin-inline-start:10px;color:var(--mute)}
+.res em{background:#d9822b44;font-style:normal;border-radius:4px}
+.res .x{position:absolute;top:8px;inset-inline-end:8px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;line-height:1}
+.hint2{color:var(--mute);text-align:center;padding:24px}
+.mb input[type=range]{flex:none;width:100%}
+
+/* ===== v8: text-only highlight, 1rem line gap, ayah card, diagnostics ===== */
+.lines{gap:1rem}
+.w:hover{background:none}
+.w.on,.w.hv{background:none;box-shadow:none;color:var(--hl)}
+body.dark .w.on,body.dark .w.hv{color:color-mix(in srgb,var(--hl) 55%,#fff)}
+.tv.on{background:none;color:var(--hl)}
+.corner button.act{background:var(--soft)}
+.corner img{width:30px;height:30px;object-fit:contain;opacity:.85}
+.notice{position:absolute;inset:auto 8% 12% 8%;background:var(--pl);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center;line-height:1.8;font-size:14px;box-shadow:0 6px 24px #0002;white-space:pre-wrap}
+.notice small{color:var(--mute);display:block;direction:ltr;word-break:break-all;margin-top:6px}
+.rpage{position:relative}
+#tip{position:fixed;z-index:15;width:min(440px,calc(100vw - 24px));max-height:300px;overflow:auto;background:var(--pl);color:var(--ink);border-radius:14px;box-shadow:0 8px 28px #0003;padding:10px 14px 12px;font-size:15px;line-height:1.9;border:1px solid var(--line);direction:rtl}
+.tip-h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin-bottom:4px}
+.tip-h .seg button{padding:3px 10px;font-size:12px}
+.tip-b{white-space:pre-wrap}
+.err{color:#b4232a;font-size:12px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all}
+pre.err{margin:0}
+.diag{display:flex;flex-direction:column;gap:6px}.diag div{padding:8px 10px;border-radius:10px;background:#8881}.diag .ok b{color:#2c6b5c}.diag .bad b{color:#b4232a}.diag small{direction:ltr;display:block;word-break:break-all;color:var(--mute)}
+.seg button{color:var(--ink)}
+
+/* ===== v9: book mode (turn.js leaves) ===== */
+body.turnjs #pageR,body.turnjs #pageL,body.turnjs .side{display:none!important}
+body.turnjs .spread{align-items:flex-start;justify-content:center;max-width:none}
+#book{flex:none}
+.leaf{background:var(--bg);overflow:hidden;direction:rtl}
+.leaf>.lines{position:absolute;top:6px;bottom:6px;overflow:hidden;gap:1rem}
+.leaf.odd>.lines{right:63px;left:16px}
+.leaf.even>.lines{left:63px;right:16px}
+.leaf>.lside{position:absolute;top:6px;bottom:6px;width:56px;display:grid;grid-template-rows:1fr auto;justify-items:center}
+.leaf.odd>.lside{right:0}.leaf.even>.lside{left:0}
+.leaf>.notice{inset:auto 18% 12% 18%}
+@media(max-width:820px){.leaf>.lside{display:none}.leaf>.lines{left:12px!important;right:12px!important}}
+
+/* ===== v11: stacking fix (settings window stayed UNDER the book), sources UI, translation font ===== */
+#modal{z-index:100000}
+#tip{z-index:90000}
+.toolbar{z-index:80000}
+.corner{z-index:70000}
+.spread{isolation:isolate}                 /* turn.js gives its pages z-index up to 606: keep that inside the reading area */
+#book{isolation:isolate}
+#trans,#tip,.fprev{font-family:var(--tr-font,system-ui,sans-serif)}
+.upbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upbar small{color:var(--mute);flex:1;min-width:200px;line-height:1.6}
+.src{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:6px;background:var(--bg);cursor:pointer}
+.src:hover{border-color:#2c6b5c88}
+.src .rl{flex:1}.src small{color:var(--mute);margin-inline-start:6px}.src .st{min-width:44px;font-size:12px}
+input[type=checkbox].cb{width:18px;height:18px;accent-color:#2c6b5c;flex:none}
+.src .x{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;line-height:1}.src .x:hover{color:#b4232a}
+.ts{padding:3px 0}.ts .tn{display:block;color:var(--mute);font-size:11px;margin-top:4px}
+.ts.taf{color:color-mix(in srgb,var(--ink) 80%,var(--hl));border-inline-start:3px solid color-mix(in srgb,var(--hl) 45%,transparent);padding-inline-start:10px;margin:4px 0}
+.tfh{font-size:11px;color:var(--mute);margin-top:6px}
+.fprev{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);line-height:2;font-size:17px}
+
+/* ===== v12: single page = two equal columns, 20px apart; side-content settings; RTL blocks ===== */
+body[data-mode=single] .stage{gap:20px;flex-direction:row!important;overflow:hidden}
+body[data-mode=single] .spread{flex:1 1 0!important;min-width:0;max-width:none!important;width:auto!important;padding-inline:0!important;justify-content:flex-start}
+body[data-mode=single] .rpage{max-width:none!important}
+body[data-mode=single] #trans{display:flex!important;flex-direction:column;flex:1 1 0!important;min-width:0;max-width:none!important;overflow:hidden!important;padding:0!important;font-size:var(--tr-size,16px)}
+#trans{font-size:var(--tr-size,16px)}
+#transBar{display:flex;gap:20px;flex:none;padding:4px 10px 10px;font-size:14px;direction:rtl;border-bottom:1px solid var(--line);margin-bottom:6px}
+#transBar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#transBody{flex:1 1 0;min-height:0;overflow:auto;direction:rtl;line-height:1.9;padding:0 10px 60px;scrollbar-width:thin}
+#tip{font-size:var(--tr-size,15px)}
+.ts{text-align:start}
+/* single page in book mode: translation panel is on the left, so the side info stays on the right for every leaf */
+body[data-mode=single].turnjs .leaf>.lines{right:66px!important;left:0!important}
+body[data-mode=single].turnjs .leaf>.lside{right:0!important;left:auto!important}
+/* settings: "Side content" group */
+.sidecfg{border:1px solid #8886;border-radius:10px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;margin:2px 0;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.sidecfg legend{padding:0 8px;font-size:14px}
+.sidecfg .row{display:flex;align-items:center;gap:14px}
+.sidecfg .row>label{margin:0;font-size:14px;color:var(--ink);white-space:nowrap}
+.sidecfg select{flex:1;min-width:0;padding:7px 10px;border:1px solid #555;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.sidecfg select.narrow{flex:0 0 90px}
+.sidecfg .checks{gap:24px}.sidecfg .checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sidecfg .fprev{margin-top:2px}
+
+
+/* Surah heading: framed Quran-style title with juz/rub/hizb metadata */
+:root{--gold:#b08d3e}
+body.dark{--gold:#c9a95a}
+.line.ban{min-height:2.05em;align-items:center;justify-content:center;white-space:normal}
+.bnr{display:flex;width:max-content;max-width:100%;height:auto;min-height:0;align-items:center;justify-content:center;margin-inline:auto;padding:.08em .72em;border:3px double var(--gold);outline:1px solid color-mix(in srgb,var(--gold) 45%,transparent);outline-offset:2px;background:linear-gradient(180deg,#d9b66a12,#d9b66a2b);color:var(--ink);position:relative}
+.bnr .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12em;min-width:0;flex:0 1 auto;border:0;background:none;padding:0}
+.sname{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:.92em;line-height:1.25;white-space:nowrap;font-weight:700}
+.sname .lig{display:none;font-family:"surah-name-v4-icon";font-size:1.35em}
+.snfont .sname .lig{display:inline!important}
+.snfont .sname .txt{display:none!important}
+.sname .txt{display:inline;font-family:inherit;font-weight:700}
+.smeta{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:.55em;line-height:1.35;white-space:nowrap;font-weight:600;opacity:.95}
+.smeta{display:block;font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:.55em;line-height:1.35;white-space:nowrap;font-weight:600;opacity:.95}
+.bnr:before,.bnr:after{content:"❧";position:absolute;top:50%;transform:translateY(-50%);font-size:.55em;color:var(--gold)}
+.bnr:before{inset-inline-start:.18em}
+.bnr:after{inset-inline-end:.18em}
+/* page info: two vertical lines along the outer edge, 10px from the text */
+.side{flex:0 0 56px;gap:0;padding-bottom:0;display:grid;grid-template-rows:1fr auto;justify-items:center}
+#sideR{margin-inline-end:7px}#sideL{margin-inline-start:7px}
+.spread{gap:0;max-width:calc(var(--pw)*2*var(--k) + 2*66px + clamp(16px,3.4vw,60px))}
+#pageL{margin-inline-start:clamp(16px,3.4vw,60px)}
+.sinfo,.sinfo.v{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;background:none;border:0;padding:0;border-radius:0;margin-block:0;writing-mode:vertical-rl;text-orientation:mixed;line-height:1.6;font-size:13px;color:var(--mute);white-space:nowrap;text-align:center;max-height:100%;align-self:center}
+#sideL .sinfo.v{writing-mode:vertical-lr}
+.sinfo.v>div:first-child{color:var(--ink);font-weight:600;opacity:.85}
+.spn{grid-row:2;padding-top:8px;font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif}
+.leaf>.lside .sinfo.v{margin-block:0}
+body[data-mode=single] #sideR{margin-inline-end:10px}
+/* the meaning text moves with the recited ayah and gets a soft background in the chosen colour */
+.tv{transition:background .25s;border-radius:10px}
+.tv.on{background:color-mix(in srgb,var(--hl) 14%,transparent);color:var(--ink)}
+/* the info block hugs the text edge (10px), the page number stays centred in the column */
+#sideR,.leaf.odd>.lside,body[data-mode=single].turnjs .leaf>.lside{justify-items:left}
+#sideL,.leaf.even>.lside{justify-items:right}
+.spn{justify-self:center}
+body[data-mode=single].turnjs .leaf.even>.lside{justify-items:left}
+/* physical margins are the reliable way to hug the text edge */
+#sideR .sinfo,.leaf.odd>.lside .sinfo,body[data-mode=single].turnjs .leaf>.lside .sinfo{margin-left:0!important;margin-right:auto!important}
+#sideL .sinfo,.leaf.even>.lside .sinfo{margin-right:0!important;margin-left:auto!important}
+body[data-mode=single].turnjs .leaf.even>.lside .sinfo{margin-left:0!important;margin-right:auto!important}
+.side,.leaf>.lside{grid-template-columns:100%}
+
+
+/* ===== v15: page themes, surah picker, reciter cards ===== */
+html[data-paper=white] body:not(.dark){--bg:#ffffff;--track:#e3e3e3;--mute:#8a8a8a}
+html[data-paper=gray] body:not(.dark){--bg:#eceef0;--track:#d3d6da}
+html[data-paper=sky] body:not(.dark){--bg:#e2f0fb;--track:#c2dcee}
+html[data-paper=purple] body:not(.dark){--bg:#efe5f7;--track:#d9c8e8}
+.papers{display:flex;gap:10px;flex-wrap:wrap}
+.pt{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid transparent;border-radius:14px;background:none;padding:6px;cursor:pointer}
+.pt i{width:64px;height:46px;border-radius:8px;border:1px solid #0003;display:block;box-shadow:0 1px 3px #0002}
+.pt span{font-size:12px}.pt.sel{border-color:#2c6b5c;background:#2c6b5c10}
+#pTitle{cursor:pointer;border-radius:6px;padding:2px 6px;transition:background .15s}
+#pTitle:hover{background:#2c6b5c18;color:var(--ink);text-decoration:underline}
+
+.mb.sp{width:min(1000px,95vw);height:min(780px,90vh);padding:18px 22px 0;overflow:hidden;gap:6px}
+.sp-head{display:flex;align-items:center;justify-content:space-between}
+.sp-head .x{border:0;background:none;font-size:30px;cursor:pointer;color:var(--mute);line-height:1;padding:0 6px}.sp-head .x:hover{color:var(--ink)}
+.spwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.sp-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--pl);padding:6px 0 12px;z-index:2}
+.sp-search{flex:1;display:flex;align-items:center;gap:8px;border:1px solid #8884;border-radius:14px;padding:0 14px;background:var(--bg)}
+.sp-search:focus-within{border-color:#2c6b5c}
+.sp-search svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.mb .sp-search input[type=search]{flex:1;border:0;background:none;outline:none;padding:11px 0;font:inherit;color:var(--ink)}
+.sp-top select{padding:10px 12px;border-radius:12px;border:1px solid #8884;background:var(--bg);color:var(--ink);font:inherit}
+.sp-count{color:var(--mute);font-size:13px;min-width:64px;text-align:center}
+.sgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:4px 2px 20px;align-content:start;scrollbar-width:thin}
+.tbody .sgrid{overflow:visible}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 12px;border:1.5px solid #8882;border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 60%,#fff),var(--bg));cursor:pointer;color:inherit;font:inherit;transition:transform .14s,box-shadow .14s,border-color .14s}
+.scard:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0000001f;border-color:#2c6b5c88}
+.scard.cur{border-color:#2c6b5c;box-shadow:0 0 0 3px #2c6b5c26;background:linear-gradient(180deg,#d9efe850,transparent)}
+.scard.playing::after{content:"";position:absolute;top:10px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:#2c6b5c;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rosette{position:relative;width:52px;height:52px;display:grid;place-items:center}
+.rosette svg{position:absolute;inset:0;width:100%;height:100%;fill:#2c6b5c;stroke:none;filter:drop-shadow(0 2px 3px #2c6b5c55)}
+.rosette svg circle{fill:none;stroke:#ffffff88;stroke-width:1.2}
+.rosette b{position:relative;color:#fff;font-size:15px;font-weight:600}
+.sc-name{min-height:36px;display:grid;place-items:center;line-height:1.3}
+.sc-name .txt{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:22px;font-weight:700}
+.sc-name .lig{display:none;font-family:"surah-name-v4-icon";font-size:32px}
+.snfont .sc-name .lig{display:inline}.snfont .sc-name .txt{display:none}
+.sc-meta{color:var(--mute);font-size:12px}
+
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-content:start}
+.rcard{border:1.5px solid #8883;border-radius:16px;padding:12px 14px 10px;background:var(--bg);display:flex;flex-direction:column;gap:4px;transition:box-shadow .15s,border-color .15s}
+.rcard:hover{box-shadow:0 6px 16px #0000001a}
+.rcard.cur{border-color:#2c6b5c;box-shadow:0 0 0 3px #2c6b5c1f}
+.rc-h{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed var(--line)}
+.rc-ico svg{width:22px;height:22px;fill:none;stroke:#2c6b5c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rc-name{font-weight:600;font-size:16px;flex:1;line-height:1.4}
+.rq{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;cursor:pointer}
+.rq:hover{background:#2c6b5c12}.rq.on{background:#2c6b5c1c}
+.rq-kb{font-weight:600;min-width:74px;direction:ltr}
+.rq small{color:var(--mute);flex:1;direction:ltr;text-align:start}
+.rq .st{flex:none;min-width:40px;text-align:center}
+
+
+/* ===== v16: bottom bar = tools | player | gear + leaf; soft shadow on the player's top edge ===== */
+.bottombar{flex:none;display:flex;align-items:center;gap:14px;direction:ltr;padding:0 14px 10px;margin-top:4px;position:relative;z-index:3;background:var(--bg);box-shadow:0 -1px 0 var(--line)}
+.bottombar::before{content:"";position:absolute;left:0;right:0;top:-30px;height:30px;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.14),rgba(0,0,0,0))}
+body.dark .bottombar::before{background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}
+.tools{display:grid;grid-template-columns:repeat(3,34px);flex:none}
+.tools .ib{width:34px;height:34px}.tools .ib svg{width:20px;height:20px}
+.bottombar .player{flex:1 1 auto;min-width:0;max-width:1000px;width:auto!important;margin:0 auto!important}
+.bottombar .corner{position:static!important;flex:none}
+#errToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:min(640px,90vw);background:#4a1d1d;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;line-height:1.5;direction:ltr;z-index:200000;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 6px 24px #0005}
+#errToast.show{opacity:1}
+@media(max-width:760px){.tools{display:none}}
+
+
+/* ===== v17: one row of tools, search, banner = text width ===== */
+.tools{display:flex!important}
+.tools .ib{width:34px;height:34px}
+@media(max-width:900px){.tools{display:none!important}}
+.scopes{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.scopes label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;color:var(--ink)}
+.sstat{color:var(--mute);min-height:18px}
+.res em{background:color-mix(in srgb,var(--hl) 22%,transparent);color:inherit;font-style:normal;border-radius:3px;padding:0 1px}
+.res small{margin-inline-start:10px;color:var(--mute)}
+.lines>.line{width:100%;box-sizing:border-box}
+.line.ban .bnr{width:100%;max-width:100%;box-sizing:border-box}
+#pPlay.is-playing{background:var(--dark)}
+
+
+/* ===== v18: bar under both columns, 30px above the player, soft Islamic background ===== */
+.stage{position:relative}
+#pgnav{z-index:6}
+.bottombar{padding-top:10px}
+html[data-pattern=on] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23b08d3e' stroke-width='1.1' stroke-opacity='0.17'%3E%3Cpath d='M56.97 23.03L56.97 56.97L23.03 56.97L23.03 23.03ZM64 40L40 64L16 40L40 16ZM16.97 -16.97L16.97 16.97L-16.97 16.97L-16.97 -16.97ZM24 0L0 24L-24 0L0 -24ZM96.97 -16.97L96.97 16.97L63.03 16.97L63.03 -16.97ZM104 0L80 24L56 0L80 -24ZM16.97 63.03L16.97 96.97L-16.97 96.97L-16.97 63.03ZM24 80L0 104L-24 80L0 56ZM96.97 63.03L96.97 96.97L63.03 96.97L63.03 63.03ZM104 80L80 104L56 80L80 56Z'/%3E%3Cpath d='M40 31A9 9 0 1 0 40 49A9 9 0 1 0 40 31Z M-3 40h6M77 40h6M40 -3v6M40 77v6'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 80px repeat}
+html[data-pattern=on] body.dark::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23c9a95a' stroke-width='1.1' stroke-opacity='0.08'%3E%3Cpath d='M56.97 23.03L56.97 56.97L23.03 56.97L23.03 23.03ZM64 40L40 64L16 40L40 16ZM16.97 -16.97L16.97 16.97L-16.97 16.97L-16.97 -16.97ZM24 0L0 24L-24 0L0 -24ZM96.97 -16.97L96.97 16.97L63.03 16.97L63.03 -16.97ZM104 0L80 24L56 0L80 -24ZM16.97 63.03L16.97 96.97L-16.97 96.97L-16.97 63.03ZM24 80L0 104L-24 80L0 56ZM96.97 63.03L96.97 96.97L63.03 96.97L63.03 63.03ZM104 80L80 104L56 80L80 56Z'/%3E%3Cpath d='M40 31A9 9 0 1 0 40 49A9 9 0 1 0 40 31Z M-3 40h6M77 40h6M40 -3v6M40 77v6'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 80px repeat}
+html[data-pattern=on] .bottombar{background:transparent}
+label.chk{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-size:14px;margin-top:8px}
+.about{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border:1.5px dashed #8884;border-radius:16px;text-align:center}
+.ab-logo{width:64px;height:64px;object-fit:contain}.ab-name{font-size:24px;font-weight:700;font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif}
+.ab-ver{color:var(--mute);font-size:13px;direction:ltr}.ab-body{min-height:70px;width:100%;color:var(--mute)}
+.credits{margin:0;padding-inline-start:20px;line-height:2;font-size:13px;color:var(--mute);direction:ltr;text-align:left}
+
+/* About panel: supplied artwork 004 and project/contact credits */
+.about .ab-num{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold);direction:ltr}
+.about .ab-art{display:block;width:min(100%,260px);height:116px;object-fit:contain;background:#fff;border-radius:12px;padding:8px}
+.about .ab-body{line-height:1.9}
+.about .ab-body p{margin:4px 0}
+.about .ab-body a,.credits a{color:var(--hl);text-decoration:none}
+.about .ab-body a:hover,.credits a:hover{text-decoration:underline}
+.about .ab-telegram{font-weight:600;color:var(--ink);margin-top:8px!important}
+
+/* Refined surah heading: ornament spans only the title width */
+.line.ban{justify-content:center}
+.bnr{width:max-content;max-width:100%;margin-inline:auto;flex:0 1 auto}
+.bnr .mid{flex:0 1 auto;min-width:0;padding-inline:.35em}
+.bnr .cap{flex:0 0 auto}
+/* About panel contact links: compact Telegram icon + name on one row */
+.about .ab-contacts{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:3px}
+.about .ab-contact{display:inline-flex;align-items:center;gap:6px;direction:rtl;font-weight:600;white-space:nowrap}
+.about .ab-contact svg{width:18px;height:18px;fill:currentColor;flex:none}
+.about .ab-telegram{margin-bottom:0!important}
+
+/* Quranic page-number glyphs on both outer margins */
+.spn{font-size:21px;font-weight:500;line-height:1.2;font-feature-settings:"kern"}
+
+/* Surah title: green text, no surrounding rectangle or ornament. */
+.line.ban .bnr{border:0!important;outline:0!important;background:transparent!important;padding:0!important;box-shadow:none!important;color:#237447!important}
+.bnr:before,.bnr:after{display:none!important}
+.sname{color:#237447!important}
+.smeta{display:none!important}
+.line.ban .bnr,.line.ban .mid{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif!important}
+/* Keep page content inside its frame; text may shrink to fit vertically as well as horizontally. */
+.lines{overflow:hidden!important;min-height:0}
+.bottombar{gap:10px}
+.bottombar .player{margin-top:0!important}
+
+.sname,.smeta,.sinfo.v,.spn{font-variant-numeric:normal;font-feature-settings:"kern"}
+
+/* User-adjustable Quran typography and surah heading */
+:root{--surah-color:#1f6b45;--qfs:32px}
+.sname,.sname .txt{color:var(--surah-color)!important}
+.line.tx{font-size:var(--fs,var(--qfs))!important}
+.lines{padding-bottom:12px;scroll-padding-bottom:16px;overscroll-behavior:contain}
+.rpage,.leaf{min-height:0;overflow:hidden}
+.about .ab-art{display:block;width:min(100%,320px);height:auto;object-fit:contain;margin:14px auto 0}
+.about .ab-version{font-size:.9em;color:var(--mute);margin:4px 0 12px;text-align:center}
+
+/* v19: keep the Quran font-size slider inside the settings panel */
+#sQuranSize{display:block;flex:1 1 100%;width:100%;min-width:0;max-width:100%;margin:4px 0 0;accent-color:#237447}
+.sidecfg .row:has(#sQuranSize){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;width:100%;min-width:0}
+.sidecfg .row:has(#sQuranSize) label{grid-column:1/-1;white-space:normal}
+.sidecfg .row:has(#sQuranSize) output{grid-column:2;grid-row:2;white-space:nowrap}
+.sidecfg{min-width:0;max-width:100%}.tbody{min-width:0}
+@media(max-width:520px){.sidecfg .row:has(#sQuranSize){grid-template-columns:minmax(0,1fr) auto}#sQuranSize{grid-column:1/-1}}
+/* About artwork: centered, proportional, responsive */
+.about .ab-art{display:block;width:min(100%,360px);height:auto;max-height:42vh;object-fit:contain;object-position:center;margin:14px auto 0;padding:0;background:transparent;border-radius:0}
+
+/* v20: fixed mushaf typography and page geometry */
+:root{--qfs:29px}
+.lines{display:grid!important;grid-template-rows:repeat(15,minmax(0,1fr));gap:0!important;justify-content:stretch!important;overflow:hidden!important;padding:0!important}
+.line{width:100%;min-width:0;min-height:0!important;height:100%;font-size:29px!important;line-height:1.18!important;align-items:center;justify-content:space-between}
+.line.tx{font-size:var(--qfs,29px)!important;white-space:nowrap}
+.line.blank{visibility:hidden}
+.spread{gap:40px!important;max-width:calc(var(--pw)*2*var(--k) + 2*66px + 40px)!important}
+#pageL{margin-inline-start:0!important}
+.line.ban{overflow:visible}
+.sname{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic",serif!important;display:inline-flex;align-items:center;gap:.22em;white-space:nowrap}
+.sname .surah-prefix{font-size:.82em;font-weight:700}
+.sname .lig{font-family:"surah-name-v4-icon"!important;font-size:1.05em}
+.sname .txt{display:inline!important;font-family:inherit!important}
+.sname .surah-glyph{display:none}
+.about .ab-art{width:min(100%,520px);max-height:48vh;height:auto;object-fit:contain;object-position:center;display:block;margin:14px auto 0;background:transparent;padding:0}
+
+/* v21: Mushaf pages are fixed canvases: no vertical scrolling in either layout.
+   Audio advances the page only when the next ayah begins after the prior ayah ends. */
+.lines{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important;scrollbar-width:none!important}
+.lines::-webkit-scrollbar{display:none!important}
+.rpage,.leaf{overflow:hidden!important}
+
+/* v22: About artwork reduced to one quarter of the previous 520px maximum. */
+.about .ab-art{width:min(25%,130px);max-width:130px;max-height:24vh;height:auto;object-fit:contain;object-position:center;display:block;margin:14px auto 0;padding:0;background:transparent;border-radius:0}

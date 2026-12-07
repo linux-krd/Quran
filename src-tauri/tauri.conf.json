@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Quran",
+  "version": "0.1.0",
+  "identifier": "org.linuxkrd.quran",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "القرآن الكريم", "width": 1500, "height": 950, "minWidth": 820, "minHeight": 620, "resizable": true }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "category": "Education",
+    "shortDescription": "Offline Quran – Mushaf (QCF v1)",
+    "longDescription": "Two-page Mushaf, translations, and ayah-by-ayah recitation. Pages, fonts, translations and audio are cached in a local SQLite database."
+  }
+}
